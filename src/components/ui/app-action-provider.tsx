@@ -353,7 +353,7 @@ export function AppActionProvider({ children }: { children: React.ReactNode }) {
                     <div className="min-w-0 pr-4">
                       <h3 className="font-display font-bold text-primary">{form.title}</h3>
                       {form.description && (
-                        <p className="text-xs text-ivory-500 font-heading mt-0.5">{form.description}</p>
+                        <p className="text-xs text-ivory-500 font-heading mt-0.5 whitespace-pre-line">{form.description}</p>
                       )}
                     </div>
                     <button

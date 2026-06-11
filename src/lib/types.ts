@@ -241,6 +241,7 @@ export interface PrescriptionRecord {
   frequency: string;
   duration: string;
   notes?: string;
+  received?: boolean;
   dispensed?: boolean;
 }
 
@@ -284,6 +285,21 @@ export interface TimelineEvent {
   type: string;
   title: string;
   description: string;
+}
+
+/** One patient visit — all clinical records grouped into a single row. */
+export interface PatientVisitSummary {
+  id: string;
+  appointmentId?: string;
+  patientName: string;
+  patientId?: string;
+  date: string;
+  doctorName?: string;
+  consultations: ConsultationRecord[];
+  diagnoses: DiagnosisRecord[];
+  treatmentNotes: TreatmentNote[];
+  prescriptions: PrescriptionRecord[];
+  labReports: LabReportRecord[];
 }
 
 // ── Staff Types ──

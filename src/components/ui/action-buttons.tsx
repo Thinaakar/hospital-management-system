@@ -13,6 +13,7 @@ interface CreateButtonProps extends BaseProps {
   title: string;
   description?: string;
   fields: FormField[];
+  initialValues?: Record<string, string>;
   submitLabel?: string;
   successMessage: string;
   validate?: (values: Record<string, string>) => string | null;
@@ -23,6 +24,7 @@ export function CreateButton({
   title,
   description,
   fields,
+  initialValues,
   submitLabel,
   successMessage,
   validate,
@@ -42,6 +44,7 @@ export function CreateButton({
           title,
           description,
           fields,
+          initialValues,
           submitLabel,
           validate,
           onSubmit: (values) => {

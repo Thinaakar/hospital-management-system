@@ -30,7 +30,16 @@ export const APP_MODULES: AppModule[] = [
     tabs: [
       { label: 'Booking', href: '/appointments/booking' },
       { label: 'Queue', href: '/appointments/queue' },
-      { label: 'Schedules', href: '/appointments/schedules' },
+    ],
+  },
+  {
+    id: 'doctors',
+    label: 'Doctors',
+    href: '/doctors',
+    prefixes: ['/doctors'],
+    tabs: [
+      { label: 'Doctors', href: '/doctors' },
+      { label: 'Schedule', href: '/doctors/schedules' },
     ],
   },
   {
@@ -47,23 +56,20 @@ export const APP_MODULES: AppModule[] = [
   {
     id: 'pharmacy',
     label: 'Pharmacy',
-    href: '/pharmacy/inventory',
+    href: '/pharmacy/payment',
     prefixes: ['/pharmacy'],
     tabs: [
+      { label: 'Payment', href: '/pharmacy/payment' },
       { label: 'Inventory', href: '/pharmacy/inventory' },
-      { label: 'Sales', href: '/pharmacy/sales' },
       { label: 'Suppliers', href: '/pharmacy/suppliers' },
     ],
   },
   {
-    id: 'billing',
-    label: 'Billing',
-    href: '/billing/invoices',
-    prefixes: ['/billing'],
-    tabs: [
-      { label: 'Invoices', href: '/billing/invoices' },
-      { label: 'Payments', href: '/billing/payments' },
-    ],
+    id: 'reports',
+    label: 'Reports',
+    href: '/reports',
+    prefixes: ['/reports', '/billing'],
+    tabs: [{ label: 'Reports', href: '/reports' }],
   },
   {
     id: 'administration',
@@ -74,7 +80,6 @@ export const APP_MODULES: AppModule[] = [
       { label: 'Users', href: '/admin/users' },
       { label: 'Roles', href: '/admin/roles' },
       { label: 'Permissions', href: '/admin/permissions' },
-      { label: 'Doctors', href: '/admin/doctors' },
     ],
   },
 ];

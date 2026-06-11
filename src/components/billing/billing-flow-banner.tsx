@@ -28,7 +28,7 @@ export function BillingFlowBanner({ className }: BillingFlowBannerProps) {
           <h3 className="text-sm font-heading font-semibold text-primary">Hospital billing flow</h3>
           <p className="text-xs text-ivory-500 mt-0.5">
             Services from the visit become an invoice here; payment is recorded separately.
-            Pharmacy sales are handled at the pharmacy counter.
+            Pharmacy payments are handled at the pharmacy counter.
           </p>
         </div>
         <div className="flex items-center gap-2 text-xs text-ivory-500 shrink-0">

@@ -4,7 +4,7 @@
  */
 
 import { mockAppointments, mockDoctors, mockInvoices, mockPatients, mockPayments, mockPharmacySales } from '@/lib/mock-data';
-import type { Appointment, AppointmentStatus, ConsultationRecord, Doctor, Invoice, InvoiceItem, Patient, PaymentRecord, PharmacySale } from '@/lib/types';
+import type { Appointment, AppointmentStatus, ConsultationRecord, Doctor, Invoice, InvoiceItem, Patient, PaymentRecord, PharmacySale, PrescriptionRecord } from '@/lib/types';
 import {
   addStoredInvoice,
   addStoredPayment,
@@ -42,6 +42,7 @@ import {
   getLabReports,
   getPrescriptions,
   getTreatmentNotes,
+  markPrescriptionReceived,
   updatePrescriptionDispensed,
   completeConsultationForAppointment,
   removeClinicalRecord,
@@ -448,6 +449,8 @@ export function recordPayment(input: {
   amount: number;
   method: PaymentRecord['method'];
   invoiceId?: string;
+  date?: string;
+  status?: PaymentRecord['status'];
   notes?: string;
 }): PaymentRecord {
   const patient = findPatientByName(input.patientName);
@@ -460,8 +463,8 @@ export function recordPayment(input: {
     invoiceId: input.invoiceId,
     amount: input.amount,
     method: input.method,
-    date: today,
-    status: 'Completed',
+    date: input.date?.slice(0, 10) || today,
+    status: input.status ?? 'Completed',
     notes: input.notes?.trim(),
   };
 
@@ -480,6 +483,9 @@ export function recordPharmacySale(input: {
   medication: string;
   quantity: number;
   amount: number;
+  date?: string;
+  payment?: PharmacySale['payment'];
+  status?: PharmacySale['status'];
   prescriptionId?: string;
   appointmentId?: string;
 }): PharmacySale {
@@ -494,9 +500,9 @@ export function recordPharmacySale(input: {
     appointmentId: input.appointmentId,
     items: `${input.medication.trim()} x${input.quantity}`,
     amount: input.amount,
-    date: today,
-    payment: 'Cash',
-    status: 'Completed',
+    date: input.date?.slice(0, 10) || today,
+    payment: input.payment ?? 'Cash',
+    status: input.status ?? 'Completed',
   };
 
   return addStoredPharmacySale(sale);
@@ -550,6 +556,44 @@ export function completeVisit(appointmentId: string): Appointment | null {
   return getAppointmentById(appointmentId) ?? null;
 }
 
+/** Send prescription to pharmacy queue — payment completed separately on Pharmacy → Payment */
+export function sendPrescriptionToPharmacy(prescriptionId: string): PrescriptionRecord | null {
+  return markPrescriptionReceived(prescriptionId);
+}
+
+/** Record pharmacy payment for a received prescription and mark it dispensed */
+export function completePharmacyPaymentFromPrescription(
+  prescriptionId: string,
+  input: {
+    customer: string;
+    medication: string;
+    quantity: number;
+    amount: number;
+    date?: string;
+    payment?: PharmacySale['payment'];
+    status?: PharmacySale['status'];
+  },
+): PharmacySale | null {
+  const rx = getPrescriptions().find((p) => p.id === prescriptionId);
+  if (!rx || rx.dispensed) return null;
+
+  const sale = recordPharmacySale({
+    customer: input.customer.trim() || rx.patientName,
+    medication: input.medication,
+    quantity: input.quantity,
+    amount: input.amount,
+    date: input.date,
+    payment: input.payment,
+    status: input.status,
+    prescriptionId: rx.id,
+    appointmentId: rx.appointmentId,
+  });
+
+  updatePrescriptionDispensed(prescriptionId);
+  return sale;
+}
+
+/** @deprecated Use sendPrescriptionToPharmacy + completePharmacyPaymentFromPrescription */
 export function dispensePrescription(prescriptionId: string): PharmacySale | null {
   const rx = getPrescriptions().find((p) => p.id === prescriptionId);
   if (!rx || rx.dispensed) return null;

@@ -42,6 +42,7 @@ export function ModuleCreateButton({ preset, children, className, onSaved }: Mod
       submitLabel={config.submitLabel ?? 'Save'}
       successMessage={config.successMessage}
       fields={config.getFields()}
+      initialValues={config.getInitialValues?.()}
       validate={config.validate}
       className={className}
       onSubmit={(values) => {

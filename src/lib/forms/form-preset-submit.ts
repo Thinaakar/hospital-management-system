@@ -4,6 +4,7 @@
 
 import {
   createInvoice,
+  completePharmacyPaymentFromPrescription,
   getActiveVisitAppointmentId,
   recordPayment,
   recordPharmacySale,
@@ -18,6 +19,8 @@ import {
   addSupplier,
   addTreatmentNote,
 } from '@/lib/data/hms-records';
+import { addDoctorScheduleFromForm } from '@/lib/forms/doctor-schedule-store';
+import { findDoctorByName, getAllDoctors } from '@/lib/data/hms-data';
 import type { FormPresetId } from '@/lib/forms/modal-form-presets';
 
 function parseInvoiceRef(value: string): string | undefined {
@@ -43,16 +46,33 @@ export function submitFormPreset(preset: FormPresetId, values: Record<string, st
         amount: Number(values.amount),
         method: values.method as 'Credit Card' | 'Cash' | 'Insurance EFT' | 'Bank Transfer',
         invoiceId: parseInvoiceRef(values.invoiceRef ?? ''),
+        date: values.date,
+        status: values.status as 'Completed' | 'Pending' | 'Reconciled',
         notes: values.notes,
       });
       return;
 
     case 'pharmacySale':
+      if (values.prescriptionId?.trim()) {
+        completePharmacyPaymentFromPrescription(values.prescriptionId.trim(), {
+          customer: values.patient || 'Walk-in',
+          medication: values.medication,
+          quantity: Number(values.quantity),
+          amount: Number(values.amount),
+          date: values.date,
+          payment: values.payment as 'Cash' | 'Card' | 'Insurance',
+          status: values.status as 'Completed' | 'Pending' | 'Refunded',
+        });
+        return;
+      }
       recordPharmacySale({
         customer: values.patient || 'Walk-in',
         medication: values.medication,
         quantity: Number(values.quantity),
         amount: Number(values.amount),
+        date: values.date,
+        payment: values.payment as 'Cash' | 'Card' | 'Insurance',
+        status: values.status as 'Completed' | 'Pending' | 'Refunded',
       });
       return;
 
@@ -137,6 +157,15 @@ export function submitFormPreset(preset: FormPresetId, values: Record<string, st
         address: values.address,
       });
       return;
+
+    case 'doctorSchedule': {
+      const doctor = findDoctorByName(values.doctor);
+      if (!doctor) throw new Error('Doctor not found');
+      const full = getAllDoctors().find((d) => d.id === doctor.id);
+      if (!full) throw new Error('Doctor not found');
+      addDoctorScheduleFromForm(full.id, full.schedule ?? [], values);
+      return;
+    }
 
     default:
       break;

@@ -715,6 +715,9 @@ export async function createPharmacySale(input: {
   medication: string;
   quantity: number;
   amount: number;
+  date?: string;
+  payment?: PharmacySale['payment'];
+  status?: PharmacySale['status'];
   prescriptionId?: string;
   appointmentId?: string;
 }): Promise<PharmacySale> {
@@ -728,9 +731,9 @@ export async function createPharmacySale(input: {
     appointmentId: input.appointmentId,
     items: `${input.medication.trim()} x${input.quantity}`,
     amount: input.amount,
-    date: today(),
-    payment: 'Cash',
-    status: 'Completed',
+    date: input.date?.slice(0, 10) || today(),
+    payment: input.payment ?? 'Cash',
+    status: input.status ?? 'Completed',
   };
   await col('pharmacy_sales').doc(id).set(withoutUndefined(sale as unknown as Record<string, unknown>));
   return sale;
@@ -832,6 +835,8 @@ export async function createPayment(input: {
   amount: number;
   method: PaymentRecord['method'];
   invoiceId?: string;
+  date?: string;
+  status?: PaymentRecord['status'];
   notes?: string;
 }): Promise<PaymentRecord> {
   const patient = await findPatientByName(input.patientName);
@@ -844,8 +849,8 @@ export async function createPayment(input: {
     invoiceId: input.invoiceId,
     amount: input.amount,
     method: input.method,
-    date: today(),
-    status: 'Completed',
+    date: input.date?.slice(0, 10) || today(),
+    status: input.status ?? 'Completed',
     notes: input.notes?.trim(),
   };
 

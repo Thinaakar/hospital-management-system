@@ -99,6 +99,8 @@ export const paymentCreateSchema = z.object({
   amount: z.number().positive(),
   method: z.enum(['Credit Card', 'Cash', 'Insurance EFT', 'Bank Transfer']),
   invoiceId: z.string().optional(),
+  date: z.string().optional(),
+  status: z.enum(['Completed', 'Pending', 'Reconciled']).optional(),
   notes: z.string().optional(),
 });
 
@@ -107,6 +109,9 @@ export const pharmacySaleCreateSchema = z.object({
   medication: z.string().min(1),
   quantity: z.number().positive(),
   amount: z.number().positive(),
+  date: z.string().optional(),
+  payment: z.enum(['Cash', 'Card', 'Insurance']).optional(),
+  status: z.enum(['Completed', 'Pending', 'Refunded']).optional(),
   prescriptionId: z.string().optional(),
   appointmentId: z.string().optional(),
 });

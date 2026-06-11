@@ -29,6 +29,7 @@ import type {
   PrescriptionRecord,
   SupplierRecord,
   TimelineEvent,
+  PatientVisitSummary,
   TreatmentNote,
 } from '@/lib/types';
 import { findPatientByName } from './hms-data';
@@ -220,8 +221,32 @@ export function addPrescription(input: {
   });
 }
 
+function upsertPrescription(
+  prescriptionId: string,
+  patch: Partial<PrescriptionRecord>,
+): PrescriptionRecord | null {
+  const rx = getPrescriptions().find((p) => p.id === prescriptionId);
+  if (!rx) return null;
+
+  const stored = getRecords('prescriptions');
+  if (stored.some((p) => p.id === prescriptionId)) {
+    return updateRecord('prescriptions', prescriptionId, patch);
+  }
+
+  const record = { ...rx, ...patch };
+  addRecord('prescriptions', record);
+  return record;
+}
+
+export function markPrescriptionReceived(prescriptionId: string): PrescriptionRecord | null {
+  const rx = getPrescriptions().find((p) => p.id === prescriptionId);
+  if (!rx || rx.dispensed) return null;
+  if (rx.received) return rx;
+  return upsertPrescription(prescriptionId, { received: true });
+}
+
 export function updatePrescriptionDispensed(prescriptionId: string): void {
-  updateRecord('prescriptions', prescriptionId, { dispensed: true });
+  upsertPrescription(prescriptionId, { received: true, dispensed: true });
 }
 
 export function addLabReport(input: {
@@ -318,10 +343,78 @@ export function getPatientTimeline(patientName?: string): TimelineEvent[] {
 
   getConsultations().forEach((r) => push(r, 'Consultation', 'Consultation', r.chiefComplaint));
   getDiagnoses().forEach((r) => push(r, 'Diagnosis', r.diagnosis, r.code));
-  getTreatmentNotes().forEach((r) => push(r, 'Treatment', 'Treatment Note', r.content.slice(0, 80)));
+  getTreatmentNotes().forEach((r) => push(r, 'Treatment', 'Treatment Note', r.content));
   getMedicalHistory().forEach((r) => push(r, 'History', r.condition, r.category));
   getPrescriptions().forEach((r) => push(r, 'Prescription', r.medication, `${r.dosage} — ${r.frequency}`));
   getLabReports().forEach((r) => push(r, 'Lab', r.testName, r.status));
 
   return events.sort((a, b) => b.date.localeCompare(a.date));
+}
+
+type VisitRecord = {
+  patientName: string;
+  patientId?: string;
+  date: string;
+  appointmentId?: string;
+  doctorName?: string;
+};
+
+function visitKey(record: VisitRecord): string {
+  return record.appointmentId ?? `${record.patientName}|${record.date}`;
+}
+
+function matchesPatientFilter(patientName: string | undefined, recordPatient: string): boolean {
+  return !patientName || recordPatient === patientName;
+}
+
+export function getPatientVisitSummaries(patientName?: string): PatientVisitSummary[] {
+  const buckets = new Map<string, PatientVisitSummary>();
+
+  const ensureBucket = (record: VisitRecord): PatientVisitSummary => {
+    const key = visitKey(record);
+    let bucket = buckets.get(key);
+    if (!bucket) {
+      bucket = {
+        id: key,
+        appointmentId: record.appointmentId,
+        patientName: record.patientName,
+        patientId: record.patientId,
+        date: record.date,
+        doctorName: record.doctorName,
+        consultations: [],
+        diagnoses: [],
+        treatmentNotes: [],
+        prescriptions: [],
+        labReports: [],
+      };
+      buckets.set(key, bucket);
+    }
+    if (!bucket.doctorName && record.doctorName) bucket.doctorName = record.doctorName;
+    if (!bucket.appointmentId && record.appointmentId) bucket.appointmentId = record.appointmentId;
+    if (!bucket.patientId && record.patientId) bucket.patientId = record.patientId;
+    return bucket;
+  };
+
+  getConsultations().forEach((r) => {
+    if (!matchesPatientFilter(patientName, r.patientName)) return;
+    ensureBucket(r).consultations.push(r);
+  });
+  getDiagnoses().forEach((r) => {
+    if (!matchesPatientFilter(patientName, r.patientName)) return;
+    ensureBucket(r).diagnoses.push(r);
+  });
+  getTreatmentNotes().forEach((r) => {
+    if (!matchesPatientFilter(patientName, r.patientName)) return;
+    ensureBucket(r).treatmentNotes.push(r);
+  });
+  getPrescriptions().forEach((r) => {
+    if (!matchesPatientFilter(patientName, r.patientName)) return;
+    ensureBucket(r).prescriptions.push(r);
+  });
+  getLabReports().forEach((r) => {
+    if (!matchesPatientFilter(patientName, r.patientName)) return;
+    ensureBucket(r).labReports.push(r);
+  });
+
+  return [...buckets.values()].sort((a, b) => b.date.localeCompare(a.date));
 }

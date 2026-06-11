@@ -94,7 +94,7 @@ export default function OPDPage() {
       const invoice = createInvoiceFromAppointment(id);
       if (invoice) {
         toast(`Invoice ${invoice.id} created`, 'success');
-        router.push('/billing/invoices');
+        router.push('/reports');
       }
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Cannot bill this visit', 'error');
@@ -154,7 +154,7 @@ export default function OPDPage() {
         return (
           <button
             type="button"
-            onClick={() => router.push('/billing/invoices')}
+            onClick={() => router.push('/reports')}
             className="text-xs font-heading font-semibold text-ivory-500 flex items-center gap-1"
           >
             <FileText size={12} /> View invoice

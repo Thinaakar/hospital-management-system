@@ -39,7 +39,12 @@ export interface FormPresetConfig {
   successMessage: string;
   permission?: string;
   getFields: () => FormField[];
+  getInitialValues?: () => Record<string, string>;
   validate?: (values: Record<string, string>) => string | null;
+}
+
+function todayISO(): string {
+  return new Date().toISOString().slice(0, 10);
 }
 
 export const FORM_PRESETS = {
@@ -188,16 +193,36 @@ export const FORM_PRESETS = {
     ],
   },
   pharmacySale: {
-    title: 'New Sale',
-    description: 'Record a pharmacy sale or dispensing',
-    submitLabel: 'Record Sale',
-    successMessage: 'Sale recorded successfully',
+    title: 'New Payment',
+    description: 'Record a pharmacy payment or dispensing',
+    submitLabel: 'Record Payment',
+    successMessage: 'Payment recorded successfully',
     permission: 'pharmacy.create',
+    getInitialValues: () => ({
+      date: todayISO(),
+      payment: 'Cash',
+      status: 'Completed',
+    }),
     getFields: () => [
       patientField(false),
       { name: 'medication', label: 'Medication', placeholder: 'Medication dispensed', required: true },
       { name: 'quantity', label: 'Quantity', type: 'number', placeholder: '1', required: true },
       { name: 'amount', label: 'Amount ($)', type: 'number', placeholder: '0.00', required: true },
+      { name: 'date', label: 'Date', type: 'date', required: true },
+      {
+        name: 'payment',
+        label: 'Payment',
+        type: 'select',
+        options: ['Cash', 'Card', 'Insurance'],
+        required: true,
+      },
+      {
+        name: 'status',
+        label: 'Status',
+        type: 'select',
+        options: ['Completed', 'Pending', 'Refunded'],
+        required: true,
+      },
     ],
   },
   supplier: {
@@ -266,6 +291,11 @@ export const FORM_PRESETS = {
     submitLabel: 'Record Payment',
     successMessage: 'Payment recorded successfully',
     permission: 'billing.update',
+    getInitialValues: () => ({
+      date: todayISO(),
+      method: 'Cash',
+      status: 'Completed',
+    }),
     getFields: () => {
       const openInvoices =
         typeof window !== 'undefined'
@@ -288,6 +318,14 @@ export const FORM_PRESETS = {
           label: 'Payment Method',
           type: 'select',
           options: ['Credit Card', 'Cash', 'Insurance EFT', 'Bank Transfer'],
+          required: true,
+        },
+        { name: 'date', label: 'Date', type: 'date', required: true },
+        {
+          name: 'status',
+          label: 'Status',
+          type: 'select',
+          options: ['Completed', 'Pending', 'Reconciled'],
           required: true,
         },
         { name: 'notes', label: 'Notes', type: 'textarea', placeholder: 'Optional reference' },
@@ -318,6 +356,7 @@ export const FORM_PRESETS = {
         options: ['On Duty', 'On Call', 'Off Duty', 'Leave'],
         required: true,
       },
+      { name: 'notes', label: 'Notes', type: 'textarea', placeholder: 'Optional details' },
     ],
   },
   queueToken: {

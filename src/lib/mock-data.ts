@@ -420,14 +420,15 @@ export const mockAuditLogs = [];
 
 export const mockRoles: Role[] = [
   { id: 'ROL-001', name: 'Super Admin', description: 'Full system access', usersCount: 1, createdAt: '2026-01-01', permissions: [] },
-  { id: 'ROL-002', name: 'Doctor', description: 'Consultations, EMR, prescriptions', usersCount: 0, createdAt: '2026-01-01', permissions: [] },
-  { id: 'ROL-003', name: 'Nurse', description: 'Patient care, vitals, clinic support', usersCount: 0, createdAt: '2026-01-01', permissions: [] },
-  { id: 'ROL-004', name: 'Attender', description: 'Front desk — registration & appointments', usersCount: 0, createdAt: '2026-01-01', permissions: [] },
-  { id: 'ROL-005', name: 'Receptionist', description: 'Same as Attender (legacy name)', usersCount: 1, createdAt: '2026-01-01', permissions: [] },
-  { id: 'ROL-006', name: 'Billing Staff', description: 'Invoices, payments, revenue reports', usersCount: 0, createdAt: '2026-01-01', permissions: [] },
-  { id: 'ROL-007', name: 'Pharmacist', description: 'Pharmacy inventory and sales', usersCount: 0, createdAt: '2026-01-01', permissions: [] },
-  { id: 'ROL-008', name: 'Lab Technician', description: 'Lab reports and diagnostics', usersCount: 0, createdAt: '2026-01-01', permissions: [] },
-  { id: 'ROL-009', name: 'Accountant', description: 'Same as Billing Staff (legacy name)', usersCount: 0, createdAt: '2026-01-01', permissions: [] },
+  { id: 'ROL-010', name: 'Admin', description: 'Hospital admin — users, doctors, clinical & billing', usersCount: 0, createdAt: '2026-01-01', permissions: [] },
+  { id: 'ROL-002', name: 'Doctor', description: 'Encounters, prescriptions (create only), timeline', usersCount: 0, createdAt: '2026-01-01', permissions: [] },
+  { id: 'ROL-003', name: 'Nurse', description: 'Patient care, queue, vitals & lab updates', usersCount: 0, createdAt: '2026-01-01', permissions: [] },
+  { id: 'ROL-004', name: 'Attender', description: 'Front desk — registration, booking & queue', usersCount: 0, createdAt: '2026-01-01', permissions: [] },
+  { id: 'ROL-005', name: 'Receptionist', description: 'Front desk — registration, booking & queue', usersCount: 1, createdAt: '2026-01-01', permissions: [] },
+  { id: 'ROL-006', name: 'Billing Staff', description: 'Invoices, payments & reports', usersCount: 0, createdAt: '2026-01-01', permissions: [] },
+  { id: 'ROL-007', name: 'Pharmacist', description: 'Dispense prescriptions, inventory & payments', usersCount: 0, createdAt: '2026-01-01', permissions: [] },
+  { id: 'ROL-008', name: 'Lab Technician', description: 'Lab orders & result updates', usersCount: 0, createdAt: '2026-01-01', permissions: [] },
+  { id: 'ROL-009', name: 'Accountant', description: 'Invoices, payments & reports', usersCount: 0, createdAt: '2026-01-01', permissions: [] },
 ];
 
 export const mockDepartmentPerformance = [

@@ -7,7 +7,6 @@ import {
   CalendarDays,
   Stethoscope,
   FileText,
-  CreditCard,
   ArrowRight,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -42,18 +41,11 @@ const actions = [
     color: 'bg-brand-50 text-brand-700',
   },
   {
-    label: 'Generate Invoice',
-    description: 'Patient billing',
-    href: '/billing/invoices',
+    label: 'View Reports',
+    description: 'Billing & payment summary',
+    href: '/reports',
     icon: <FileText size={18} />,
     color: 'bg-success-50 text-success-600',
-  },
-  {
-    label: 'Record Payment',
-    description: 'Payment history',
-    href: '/billing/payments',
-    icon: <CreditCard size={18} />,
-    color: 'bg-brand-50 text-brand-600',
   },
 ];
 

@@ -1,42 +1,68 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Search, Plus, Clock } from 'lucide-react';
 import { ActionButton } from '@/components/ui/action-buttons';
 import { ModuleCreateButton } from '@/components/ui/module-create-button';
 import { useAppActions } from '@/components/ui/app-action-provider';
+import { usePermissions } from '@/hooks/use-permissions';
 import { getAllDoctors } from '@/lib/data/hms-data';
+import {
+  getEffectiveDoctorSchedule,
+  updateDoctorScheduleFromForm,
+  type ShiftStatus,
+} from '@/lib/forms/doctor-schedule-store';
 import { cn } from '@/lib/utils';
 import type { Doctor } from '@/lib/types';
 
-type ShiftStatus = 'On Duty' | 'Off Duty' | 'On Call' | 'Leave';
+const SHIFT_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const SHIFT_STATUSES: ShiftStatus[] = ['On Duty', 'On Call', 'Off Duty', 'Leave'];
 
 interface ScheduleRow {
   id: string;
+  doctorId: string;
+  slotIndex: number;
   name: string;
   dept: string;
-  shift: string;
+  day: string;
+  startTime: string;
+  endTime: string;
   status: ShiftStatus;
+  notes?: string;
+  shift: string;
 }
 
 function doctorsToSchedule(doctors: Doctor[]): ScheduleRow[] {
   return doctors.flatMap((doctor) => {
-    if (!doctor.schedule?.length) {
+    const slots = getEffectiveDoctorSchedule(doctor.id, doctor.schedule ?? []);
+    if (!slots.length) {
       return [{
-        id: `${doctor.id}-default`,
+        id: `${doctor.id}-default-0`,
+        doctorId: doctor.id,
+        slotIndex: 0,
         name: doctor.name,
         dept: doctor.department,
+        day: 'Mon',
+        startTime: '09:00',
+        endTime: '17:00',
+        status: (doctor.status === 'Available' ? 'On Duty' : 'Off Duty') as ShiftStatus,
+        notes: undefined,
         shift: '09:00 — 17:00',
-        status: doctor.status === 'Available' ? 'On Duty' : 'Off Duty',
       }];
     }
-    return doctor.schedule.map((slot, index) => ({
+    return slots.map((slot, index) => ({
       id: `${doctor.id}-${slot.day}-${index}`,
+      doctorId: doctor.id,
+      slotIndex: index,
       name: doctor.name,
       dept: doctor.department,
+      day: slot.day,
+      startTime: slot.startTime,
+      endTime: slot.endTime,
+      status: slot.shiftStatus,
+      notes: slot.notes,
       shift: `${slot.startTime} — ${slot.endTime} (${slot.day})`,
-      status: (slot.isAvailable ? 'On Duty' : 'Off Duty') as ShiftStatus,
     }));
   });
 }
@@ -48,22 +74,79 @@ const shiftStatus: Record<ShiftStatus, string> = {
   Leave: 'badge-error',
 };
 
+const modifyShiftFields = [
+  {
+    name: 'day',
+    label: 'Day',
+    type: 'select' as const,
+    options: SHIFT_DAYS,
+    required: true,
+  },
+  { name: 'startTime', label: 'Start Time', placeholder: '09:00', required: true },
+  { name: 'endTime', label: 'End Time', placeholder: '17:00', required: true },
+  {
+    name: 'status',
+    label: 'Status',
+    type: 'select' as const,
+    options: SHIFT_STATUSES,
+    required: true,
+  },
+  { name: 'notes', label: 'Notes', type: 'textarea' as const, placeholder: 'Optional details' },
+];
+
 export default function DoctorSchedulingPage() {
   const { openForm, toast } = useAppActions();
+  const { can } = usePermissions();
+  const canManageSchedule = can('doctors.update');
   const [search, setSearch] = useState('');
   const [schedule, setSchedule] = useState<ScheduleRow[]>([]);
   const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
+  const refresh = useCallback(() => {
     setSchedule(doctorsToSchedule(getAllDoctors()));
-    setMounted(true);
   }, []);
+
+  useEffect(() => {
+    refresh();
+    setMounted(true);
+  }, [refresh]);
 
   const filtered = schedule.filter(
     (s) =>
       s.name.toLowerCase().includes(search.toLowerCase()) ||
       s.dept.toLowerCase().includes(search.toLowerCase()),
   );
+
+  const handleModifyShift = (item: ScheduleRow) => {
+    const doctor = getAllDoctors().find((d) => d.id === item.doctorId);
+    if (!doctor) {
+      toast('Doctor not found', 'error');
+      return;
+    }
+
+    openForm({
+      title: 'Modify Shift',
+      description: `Update duty hours for ${item.name}`,
+      fields: modifyShiftFields,
+      initialValues: {
+        day: item.day,
+        startTime: item.startTime,
+        endTime: item.endTime,
+        status: item.status,
+        notes: item.notes ?? '',
+      },
+      submitLabel: 'Update Shift',
+      onSubmit: (values) => {
+        try {
+          updateDoctorScheduleFromForm(doctor.id, doctor.schedule ?? [], item.slotIndex, values);
+          refresh();
+          toast('Shift updated successfully', 'success');
+        } catch (err) {
+          toast(err instanceof Error ? err.message : 'Could not update shift', 'error');
+        }
+      },
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -74,9 +157,9 @@ export default function DoctorSchedulingPage() {
       >
         <div>
           <h1 className="text-2xl font-display font-bold text-primary tracking-tight">Doctor Schedules</h1>
-          <p className="text-sm text-ivory-500 font-heading mt-1">Roster from registered doctors in Administration</p>
+          <p className="text-sm text-ivory-500 font-heading mt-1">Manage physician duty rosters and shift hours</p>
         </div>
-        <ModuleCreateButton preset="doctorSchedule">
+        <ModuleCreateButton preset="doctorSchedule" onSaved={refresh}>
           <Plus size={16} /> Schedule Shift
         </ModuleCreateButton>
       </motion.div>
@@ -139,24 +222,17 @@ export default function DoctorSchedulingPage() {
                   </span>
                 </td>
                 <td>
-                  <ActionButton
-                    variant="gold"
-                    className="px-3.5 py-1.5 rounded-lg"
-                    onClick={() =>
-                      openForm({
-                        title: 'Modify Shift',
-                        description: `Update duty hours for ${item.name}`,
-                        fields: [
-                          { name: 'name', label: 'Shift Hours', placeholder: item.shift, required: true },
-                          { name: 'notes', label: 'Notes', type: 'textarea', placeholder: 'Optional details' },
-                        ],
-                        submitLabel: 'Update Shift',
-                        onSubmit: () => toast('Shift updated successfully', 'success'),
-                      })
-                    }
-                  >
-                    Modify Shift
-                  </ActionButton>
+                  {canManageSchedule ? (
+                    <ActionButton
+                      variant="gold"
+                      className="px-3.5 py-1.5 rounded-lg"
+                      onClick={() => handleModifyShift(item)}
+                    >
+                      Modify Shift
+                    </ActionButton>
+                  ) : (
+                    <span className="text-xs text-ivory-400">View only</span>
+                  )}
                 </td>
               </tr>
             ))}

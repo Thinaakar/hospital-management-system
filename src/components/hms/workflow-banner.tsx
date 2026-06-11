@@ -8,7 +8,6 @@ import {
   ClipboardList,
   Stethoscope,
   Pill,
-  CreditCard,
   BarChart3,
   ArrowRight,
 } from 'lucide-react';
@@ -20,9 +19,8 @@ const steps = [
   { icon: ClipboardList, label: 'Queue', href: '/appointments/queue' },
   { icon: Stethoscope, label: 'Encounter', href: '/clinical/encounter' },
   { icon: Pill, label: 'Prescription', href: '/clinical/prescriptions' },
-  { icon: Pill, label: 'Pharmacy', href: '/pharmacy/sales' },
-  { icon: CreditCard, label: 'Billing', href: '/billing/invoices' },
-  { icon: BarChart3, label: 'Reports', href: '/dashboard' },
+  { icon: Pill, label: 'Pharmacy', href: '/pharmacy/payment' },
+  { icon: BarChart3, label: 'Reports', href: '/reports' },
 ];
 
 export function WorkflowBanner({ compact = false }: { compact?: boolean }) {

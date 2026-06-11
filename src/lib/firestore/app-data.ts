@@ -274,7 +274,7 @@ export async function getPatientTimeline(patientName?: string): Promise<Timeline
 
   consultations.forEach((r) => push(r, 'Consultation', 'Consultation', r.chiefComplaint));
   diagnoses.forEach((r) => push(r, 'Diagnosis', r.diagnosis, r.code));
-  notes.forEach((r) => push(r, 'Treatment', 'Treatment Note', r.content.slice(0, 80)));
+  notes.forEach((r) => push(r, 'Treatment', 'Treatment Note', r.content));
   history.forEach((r) => push(r, 'History', r.condition, r.category));
   prescriptions.forEach((r) =>
     push(r, 'Prescription', r.medication, `${r.dosage} — ${r.frequency}`),

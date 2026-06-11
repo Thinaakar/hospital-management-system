@@ -8,8 +8,9 @@ import {
   Users,
   CalendarDays,
   Stethoscope,
+  UserRound,
   Pill,
-  DollarSign,
+  BarChart3,
   Settings,
   Activity,
   LogOut,
@@ -23,9 +24,10 @@ const ICONS: Record<string, React.ReactNode> = {
   Dashboard: <LayoutDashboard size={20} />,
   Patients: <Users size={20} />,
   Appointments: <CalendarDays size={20} />,
+  Doctors: <UserRound size={20} />,
   Clinical: <Stethoscope size={20} />,
   Pharmacy: <Pill size={20} />,
-  Billing: <DollarSign size={20} />,
+  Reports: <BarChart3 size={20} />,
   Administration: <Settings size={20} />,
 };
 

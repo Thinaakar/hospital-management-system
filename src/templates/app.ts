@@ -86,7 +86,7 @@ export const appTemplate = {
     },
     {
       key: 'pharmacy_sales',
-      label: 'Pharmacy Sales',
+      label: 'Pharmacy Payments',
       order: 70,
       fields: [
         { key: 'customer', label: 'Customer', type: 'string', required: true },
@@ -142,6 +142,7 @@ export const appTemplate = {
         { key: 'patientName', label: 'Patient', type: 'string', required: true },
         { key: 'medication', label: 'Medication', type: 'string', required: true },
         { key: 'dispensed', label: 'Dispensed', type: 'boolean' },
+        { key: 'received', label: 'Received at pharmacy', type: 'boolean' },
       ],
     },
     {

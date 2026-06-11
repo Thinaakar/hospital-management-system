@@ -13,6 +13,9 @@ export interface StoredRoleRecord {
 }
 
 const STORAGE_KEY = 'medixa-roles-store';
+const PERMISSIONS_VERSION_KEY = 'medixa-roles-permissions-version';
+/** Bump when DEFAULT_ROLE_PERMISSIONS change for built-in roles. */
+const CURRENT_PERMISSIONS_VERSION = 3;
 
 type RolesStore = {
   roles: StoredRoleRecord[];
@@ -42,6 +45,22 @@ function mergeMissingSystemRoles(existing: StoredRoleRecord[]): StoredRoleRecord
   return merged;
 }
 
+function migrateSystemRolePermissions(roles: StoredRoleRecord[]): StoredRoleRecord[] {
+  if (typeof window === 'undefined') return roles;
+  const storedVersion = localStorage.getItem(PERMISSIONS_VERSION_KEY);
+  if (storedVersion === String(CURRENT_PERMISSIONS_VERSION)) return roles;
+
+  const updated = roles.map((role) => {
+    if (!role.isSystem) return role;
+    const defaults = DEFAULT_ROLE_PERMISSIONS[role.name];
+    if (!defaults) return role;
+    return { ...role, permissionIds: [...defaults] };
+  });
+
+  localStorage.setItem(PERMISSIONS_VERSION_KEY, String(CURRENT_PERMISSIONS_VERSION));
+  return updated;
+}
+
 function readStore(): RolesStore {
   if (typeof window === 'undefined') return { roles: seedFromMock() };
   try {
@@ -53,7 +72,12 @@ function readStore(): RolesStore {
     }
     const parsed = JSON.parse(raw) as RolesStore;
     if (!parsed.roles?.length) return { roles: seedFromMock() };
-    return { roles: mergeMissingSystemRoles(parsed.roles) };
+    const merged = mergeMissingSystemRoles(parsed.roles);
+    const migrated = migrateSystemRolePermissions(merged);
+    if (migrated !== merged) {
+      writeStore({ roles: migrated });
+    }
+    return { roles: migrated };
   } catch {
     return { roles: seedFromMock() };
   }

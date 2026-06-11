@@ -6,8 +6,8 @@ import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAppActions } from '@/components/ui/app-action-provider';
 import {
-  Search, Bell, Menu, Command,
-  ChevronDown, Check, Clock, AlertTriangle, Info, CheckCircle2, XCircle, LogOut
+  Bell, Menu,
+  Clock, AlertTriangle, Info, CheckCircle2, XCircle, LogOut
 } from 'lucide-react';
 import { cn, getGreeting, getRelativeTime } from '@/lib/utils';
 import { clearSession } from '@/lib/auth/demo-users';
@@ -29,22 +29,10 @@ export default function Header({ onMenuToggle }: HeaderProps) {
   const router = useRouter();
   const { toast } = useAppActions();
   const [showNotifs, setShowNotifs] = useState(false);
-  const [showSearch, setShowSearch] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
   const [greeting, setGreeting] = useState('Welcome');
   const [today, setToday] = useState('');
   const notifRef = useRef<HTMLDivElement>(null);
-  const searchRef = useRef<HTMLInputElement>(null);
   const unread = mockNotifications.filter((n) => !n.isRead).length;
-
-  const handleSearch = () => {
-    const q = searchQuery.trim();
-    if (!q) return;
-    setShowSearch(false);
-    setSearchQuery('');
-    toast(`Searching for "${q}"`, 'info');
-    router.push('/patients');
-  };
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -66,19 +54,6 @@ export default function Header({ onMenuToggle }: HeaderProps) {
         year: 'numeric',
       }),
     );
-  }, []);
-
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        setShowSearch(true);
-        setTimeout(() => searchRef.current?.focus(), 100);
-      }
-      if (e.key === 'Escape') setShowSearch(false);
-    };
-    document.addEventListener('keydown', handler);
-    return () => document.removeEventListener('keydown', handler);
   }, []);
 
   return (
@@ -111,20 +86,6 @@ export default function Header({ onMenuToggle }: HeaderProps) {
             <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
             <span className="text-xs font-heading font-medium text-success-600">All Systems Active</span>
           </div>
-
-          {/* Search */}
-          <button
-            type="button"
-            suppressHydrationWarning
-            onClick={() => { setShowSearch(true); setTimeout(() => searchRef.current?.focus(), 100); }}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-ivory-100/80 hover:bg-ivory-200/60 border border-ivory-200/50 transition-all duration-200 group"
-          >
-            <Search size={16} className="text-ivory-400 group-hover:text-ivory-500" />
-            <span className="text-sm text-ivory-400 hidden sm:inline">Search...</span>
-            <kbd className="hidden md:flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-white text-[10px] font-heading font-semibold text-ivory-400 border border-ivory-200/60">
-              <Command size={10} /> K
-            </kbd>
-          </button>
 
           {/* Notifications */}
           <div className="relative" ref={notifRef}>
@@ -215,52 +176,6 @@ export default function Header({ onMenuToggle }: HeaderProps) {
           </div>
         </div>
       </div>
-
-      {/* Command Search Modal */}
-      <AnimatePresence>
-        {showSearch && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-primary/40 backdrop-blur-sm z-50"
-              onClick={() => setShowSearch(false)}
-            />
-            <motion.div
-              initial={{ opacity: 0, y: -20, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -20, scale: 0.96 }}
-              transition={{ duration: 0.15 }}
-              className="fixed top-[20%] left-1/2 -translate-x-1/2 w-full max-w-lg z-50"
-            >
-              <div className="glass-premium rounded-2xl shadow-glass-xl overflow-hidden mx-4">
-                <div className="flex items-center gap-3 px-5 py-4 border-b border-ivory-200/40">
-                  <Search size={20} className="text-ivory-400" />
-                  <input
-                    ref={searchRef}
-                    type="text"
-                    suppressHydrationWarning
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') handleSearch();
-                    }}
-                    placeholder="Search patients, doctors, departments..."
-                    className="flex-1 bg-transparent text-primary text-sm font-body placeholder-ivory-400 outline-none"
-                  />
-                  <kbd className="px-2 py-0.5 rounded bg-ivory-100 text-[10px] font-heading font-semibold text-ivory-400 border border-ivory-200/60">
-                    ESC
-                  </kbd>
-                </div>
-                <div className="p-5 text-center">
-                  <p className="text-sm text-ivory-400 font-heading">Start typing to search across all modules...</p>
-                </div>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
     </header>
   );
 }

@@ -27,7 +27,7 @@ export default function RecentDoctors() {
           <p className="text-xs text-ivory-500 font-heading mt-1">Clinical staff on roster</p>
         </div>
         <Link
-          href="/admin/doctors"
+          href="/doctors"
           className="text-xs font-heading font-semibold text-gold hover:text-gold-600 transition-colors"
         >
           View all
@@ -38,7 +38,7 @@ export default function RecentDoctors() {
         {doctors.map((doctor) => (
           <Link
             key={doctor.id}
-            href="/admin/doctors"
+            href="/doctors"
             className="flex items-center gap-3 p-3 rounded-xl hover:bg-ivory-100/40 transition-colors group"
           >
             <div className="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center text-brand-700 font-heading font-bold text-sm shrink-0">

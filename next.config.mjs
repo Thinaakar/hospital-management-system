@@ -27,15 +27,15 @@ const nextConfig = {
       { source: '/emr', destination: '/clinical/timeline', permanent: true },
       { source: '/diagnostics/laboratory', destination: '/clinical/encounter', permanent: true },
 
-      // ── Appointments (schedules moved here) ──
-      { source: '/doctors/schedules', destination: '/appointments/schedules', permanent: true },
-      { source: '/clinic/scheduling', destination: '/appointments/schedules', permanent: true },
+      // ── Doctors module ──
+      { source: '/admin/doctors', destination: '/doctors', permanent: true },
+      { source: '/operations/doctors', destination: '/doctors', permanent: true },
+      { source: '/appointments/schedules', destination: '/doctors/schedules', permanent: true },
+      { source: '/clinic/scheduling', destination: '/doctors/schedules', permanent: true },
+
+      // ── Appointments ──
       { source: '/patients/appointments', destination: '/appointments/booking', permanent: true },
       { source: '/patients/opd', destination: '/appointments/queue', permanent: true },
-
-      // ── Administration (doctors moved here) ──
-      { source: '/doctors', destination: '/admin/doctors', permanent: true },
-      { source: '/operations/doctors', destination: '/admin/doctors', permanent: true },
 
       // ── Patients (simplified) ──
       { source: '/patients/records', destination: '/patients', permanent: true },
@@ -44,15 +44,20 @@ const nextConfig = {
       { source: '/patients/discharge', destination: '/patients', permanent: true },
 
       // ── Pharmacy & billing ──
-      { source: '/pharmacy', destination: '/pharmacy/inventory', permanent: true },
-      { source: '/pharmacy/orders', destination: '/pharmacy/purchases', permanent: true },
-      { source: '/finance', destination: '/billing/invoices', permanent: true },
-      { source: '/finance/payments', destination: '/billing/payments', permanent: true },
-      { source: '/finance/revenue', destination: '/reports/revenue', permanent: true },
-      { source: '/clinic/billing', destination: '/billing/invoices', permanent: true },
-
-      // ── Reports (sidebar removed — access via dashboard) ──
-      { source: '/reports', destination: '/dashboard', permanent: true },
+      { source: '/pharmacy', destination: '/pharmacy/payment', permanent: true },
+      { source: '/pharmacy/sales', destination: '/pharmacy/payment', permanent: true },
+      { source: '/finance', destination: '/reports', permanent: true },
+      { source: '/finance/payments', destination: '/reports', permanent: true },
+      { source: '/finance/revenue', destination: '/reports', permanent: true },
+      { source: '/clinic/billing', destination: '/reports', permanent: true },
+      { source: '/billing', destination: '/reports', permanent: true },
+      { source: '/billing/invoices', destination: '/reports', permanent: true },
+      { source: '/billing/payments', destination: '/reports', permanent: true },
+      { source: '/billing/reports', destination: '/reports', permanent: true },
+      { source: '/reports/invoices', destination: '/reports', permanent: true },
+      { source: '/reports/revenue', destination: '/reports', permanent: true },
+      { source: '/reports/patients', destination: '/reports', permanent: true },
+      { source: '/reports/medicines', destination: '/reports', permanent: true },
 
       // ── Removed modules ──
       { source: '/telemedicine', destination: '/dashboard', permanent: true },
@@ -63,18 +68,17 @@ const nextConfig = {
       { source: '/diagnostics/:path*', destination: '/dashboard', permanent: true },
       { source: '/pharmacy/prescriptions', destination: '/pharmacy/inventory', permanent: true },
       { source: '/pharmacy/stock', destination: '/pharmacy/inventory', permanent: true },
-      { source: '/finance/insurance', destination: '/billing/invoices', permanent: true },
-      { source: '/finance/accounting', destination: '/billing/invoices', permanent: true },
-      { source: '/finance/assets', destination: '/billing/invoices', permanent: true },
-      { source: '/finance/procurement', destination: '/billing/invoices', permanent: true },
-      { source: '/finance/inventory', destination: '/billing/invoices', permanent: true },
+      { source: '/finance/insurance', destination: '/reports', permanent: true },
+      { source: '/finance/accounting', destination: '/reports', permanent: true },
+      { source: '/finance/assets', destination: '/reports', permanent: true },
+      { source: '/finance/procurement', destination: '/reports', permanent: true },
+      { source: '/finance/inventory', destination: '/reports', permanent: true },
       { source: '/clinic/staff', destination: '/dashboard', permanent: true },
       { source: '/clinic/rooms', destination: '/dashboard', permanent: true },
       { source: '/emr/allergies', destination: '/clinical/timeline', permanent: true },
       { source: '/emr/immunizations', destination: '/clinical/timeline', permanent: true },
       { source: '/emr/treatment-plans', destination: '/clinical/timeline', permanent: true },
       { source: '/dashboard/analytics', destination: '/dashboard', permanent: true },
-      { source: '/reports/invoices', destination: '/billing/invoices', permanent: true },
     ];
   },
 };
